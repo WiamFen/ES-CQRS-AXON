@@ -4,11 +4,9 @@ import lombok.extern.slf4j.Slf4j;
 import net.wiam.demoescqrsaxion.commands.commands.AddAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.CreditAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.DebitAccountCommand;
+import net.wiam.demoescqrsaxion.commands.commands.UpdateStatusCommand;
 import net.wiam.demoescqrsaxion.enums.AccountStatus;
-import net.wiam.demoescqrsaxion.events.AccountActivatedEvent;
-import net.wiam.demoescqrsaxion.events.AccountCreatedEvent;
-import net.wiam.demoescqrsaxion.events.AccountCreditedEvent;
-import net.wiam.demoescqrsaxion.events.AccountDebitedEvent;
+import net.wiam.demoescqrsaxion.events.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -98,5 +96,21 @@ public class AccountAggregate {
         this.accountId = event.getAccountId();
         this.balance -= event.getAmount();
 
+    }
+
+    @CommandHandler
+    public void handle(UpdateStatusCommand command){
+        log.info("############## UpdateStatusCommand Received ##############");
+        if (status.equals(command.getStatus())) throw new RuntimeException("This account "+command.getId()+" is alreeady "+command.getStatus());
+        AggregateLifecycle.apply(new AccountUpdateStatusEvent(
+                command.getId(),
+                command.getStatus()
+        ));
+    }
+    @EventSourcingHandler
+    public void on(AccountUpdateStatusEvent event){
+        log.info("############## AccountUpdateStatusEvent Occured ##############");
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
     }
 }

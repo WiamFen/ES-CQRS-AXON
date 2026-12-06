@@ -3,9 +3,11 @@ package net.wiam.demoescqrsaxion.commands.controllers;
 import net.wiam.demoescqrsaxion.commands.commands.AddAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.CreditAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.DebitAccountCommand;
+import net.wiam.demoescqrsaxion.commands.commands.UpdateStatusCommand;
 import net.wiam.demoescqrsaxion.commands.dto.AddNewAccountRequestDTO;
 import net.wiam.demoescqrsaxion.commands.dto.CreditAccountRequestDTO;
 import net.wiam.demoescqrsaxion.commands.dto.DebitAccountRequestDTO;
+import net.wiam.demoescqrsaxion.commands.dto.UpdateStatusRequestDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.eventsourcing.eventstore.EventStore;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-
 
 @RestController
 @RequestMapping("/commands/accounts")
@@ -52,6 +53,15 @@ public class AccountCommandController {
                 request.accountId(),
                 request.amount(),
                 request.currency()
+        ));
+        return response;
+    }
+
+    @PutMapping("/updateStatus")
+    public CompletableFuture<String> updateStatus(@RequestBody UpdateStatusRequestDTO request){
+        CompletableFuture<String> response = commandGateway.send(new UpdateStatusCommand(
+                request.accountId(),
+                request.status()
         ));
         return response;
     }
