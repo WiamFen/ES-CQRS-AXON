@@ -3,10 +3,12 @@ package net.wiam.demoescqrsaxion.commands.aggregates;
 import lombok.extern.slf4j.Slf4j;
 import net.wiam.demoescqrsaxion.commands.commands.AddAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.CreditAccountCommand;
+import net.wiam.demoescqrsaxion.commands.commands.DebitAccountCommand;
 import net.wiam.demoescqrsaxion.enums.AccountStatus;
 import net.wiam.demoescqrsaxion.events.AccountActivatedEvent;
 import net.wiam.demoescqrsaxion.events.AccountCreatedEvent;
 import net.wiam.demoescqrsaxion.events.AccountCreditedEvent;
+import net.wiam.demoescqrsaxion.events.AccountDebitedEvent;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -70,18 +72,18 @@ public class AccountAggregate {
         ));
     }
 
-//    @CommandHandler
-//    public void handle(DebitAccountCommand command){
-//        log.info("############## DebitAccountCommand Received ##############");
-//        if (!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("The account "+command.getId()+" is not activated");
-//        if (command.getAmount()<=0) throw new IllegalArgumentException("Amount must be positive");
-//        if (this.balance<command.getAmount()) throw new IllegalArgumentException("insufficient balance");
-//        AggregateLifecycle.apply(new AccountDebitedEvent(
-//                command.getId(),
-//                command.getAmount(),
-//                command.getCurrency()
-//        ));
-//    }
+    @CommandHandler
+    public void handle(DebitAccountCommand command){
+        log.info("############## DebitAccountCommand Received ##############");
+        if (!status.equals(AccountStatus.ACTIVATED)) throw new RuntimeException("The account "+command.getId()+" is not activated");
+        if (command.getAmount()<=0) throw new IllegalArgumentException("Amount must be positive");
+        if (this.balance<command.getAmount()) throw new IllegalArgumentException("insufficient balance");
+        AggregateLifecycle.apply(new AccountDebitedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency()
+        ));
+    }
 
     @EventSourcingHandler
     public void on(AccountCreditedEvent event) {
@@ -90,11 +92,11 @@ public class AccountAggregate {
         this.balance += event.getAmount();
 
     }
-//    @EventSourcingHandler
-//    public void on(AccountDebitedEvent event) {
-//        log.info("####### AccountDebitedEvent occured #########");
-//        this.accountId = event.getAccountId();
-//        this.balance -= event.getAmount();
-//
-//    }
+    @EventSourcingHandler
+    public void on(AccountDebitedEvent event) {
+        log.info("####### AccountDebitedEvent occured #########");
+        this.accountId = event.getAccountId();
+        this.balance -= event.getAmount();
+
+    }
 }

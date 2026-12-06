@@ -2,6 +2,7 @@ package net.wiam.demoescqrsaxion.commands.controllers;
 
 import net.wiam.demoescqrsaxion.commands.commands.AddAccountCommand;
 import net.wiam.demoescqrsaxion.commands.commands.CreditAccountCommand;
+import net.wiam.demoescqrsaxion.commands.commands.DebitAccountCommand;
 import net.wiam.demoescqrsaxion.commands.dto.AddNewAccountRequestDTO;
 import net.wiam.demoescqrsaxion.commands.dto.CreditAccountRequestDTO;
 import net.wiam.demoescqrsaxion.commands.dto.DebitAccountRequestDTO;
@@ -45,15 +46,15 @@ public class AccountCommandController {
         ));
         return response;
     }
-//    @PostMapping("/debit")
-//    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountRequestDTO request){
-//        CompletableFuture<String> response = commandGateway.send(new DebitAccountCommand(
-//                request.accountId(),
-//                request.amount(),
-//                request.currency()
-//        ));
-//        return response;
-//    }
+    @PostMapping("/debit")
+    public CompletableFuture<String> debitAccount(@RequestBody DebitAccountRequestDTO request){
+        CompletableFuture<String> response = commandGateway.send(new DebitAccountCommand(
+                request.accountId(),
+                request.amount(),
+                request.currency()
+        ));
+        return response;
+    }
 
     @ExceptionHandler(Exception.class)
     public String exceptionHandler(Exception e) {

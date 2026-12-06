@@ -1,0 +1,14 @@
+package net.wiam.demoescqrsaxion.commands.commands;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
+
+@Getter @AllArgsConstructor @NoArgsConstructor
+public class DebitAccountCommand {
+    @TargetAggregateIdentifier
+    private String id;
+    private double amount;
+    private String currency;
+}
